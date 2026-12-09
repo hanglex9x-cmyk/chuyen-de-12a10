@@ -9,6 +9,7 @@ var TEACHER_KEY = 'tauyen2026';
 var JOIN_SHEET = 'VaoTrang';   // mỗi lần học sinh mở trang
 var ANS_SHEET  = 'TraLoi';     // mỗi câu trả lời Quiz
 var NUM_Q = 10;
+var SURVEY_SHEET = 'KhaoSat';  // 2 câu khảo sát mức độ tự tin đầu giờ
 
 function doPost(e) {
   var out;
@@ -27,6 +28,11 @@ function doPost(e) {
         var q = Number(d.q), p = Number(d.picked);
         if (q >= 0 && q < NUM_Q && p >= 0 && p < 4) {
           sheet_(ANS_SHEET, ['Thời gian', 'Buổi', 'Mã máy', 'Tên', 'Câu', 'Chọn', 'Đúng?']).appendRow([now, session, sid, name, q + 1, 'ABCD'[p], d.correct ? 1 : 0]);
+        }
+      } else if (d.type === 'survey') {
+        var sq = Number(d.q), sp = Number(d.picked);
+        if ((sq === 0 || sq === 1) && sp >= 0 && sp < 4) {
+          sheet_(SURVEY_SHEET, ['Thời gian', 'Buổi', 'Mã máy', 'Tên', 'Câu khảo sát', 'Chọn (1-4)']).appendRow([now, session, sid, name, sq + 1, sp + 1]);
         }
       } else if (d.type === 'reset') {
         if (String(d.key) !== TEACHER_KEY) return json_({ ok: false, error: 'Sai mã giáo viên' });
@@ -80,6 +86,15 @@ function stats_() {
     p.done++; if (a.ok) p.score++;
     joined[a.sid] = 1;
   });
+  // khảo sát: lấy câu trả lời MỚI NHẤT của mỗi máy
+  var last = {};
+  rows_(SURVEY_SHEET).forEach(function (r) {
+    if (String(r[1]) !== session) return;
+    last[r[2] + '|' + r[4]] = { q: Number(r[4]) - 1, pick: Number(r[5]) - 1 };
+    joined[r[2]] = 1;
+  });
+  var survey = [[0, 0, 0, 0], [0, 0, 0, 0]];
+  Object.keys(last).forEach(function (k) { var a = last[k]; if (survey[a.q] && a.pick >= 0 && a.pick < 4) survey[a.q][a.pick]++; });
   var list = Object.keys(people).map(function (k) { return people[k]; });
   var top = list.filter(function (p) { return p.name; })
     .sort(function (a, b) { return b.score - a.score || b.done - a.done; }).slice(0, 5);
@@ -91,6 +106,7 @@ function stats_() {
     finished: list.filter(function (p) { return p.done >= NUM_Q; }).length,
     perQ: perQ,
     top: top,
+    survey: survey,
     updated: new Date().getTime()
   };
 }
