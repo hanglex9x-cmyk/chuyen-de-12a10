@@ -643,7 +643,7 @@ function lvRenderStats(d){
     return '<tr><td><b>Câu '+p.q+'</b></td><td style="color:'+color+';font-weight:700">'+(p.total? pct+'% đúng ('+p.correct+'/'+p.total+')':'chưa có dữ liệu')+'</td><td>A:'+p.dist.A+' · B:'+p.dist.B+' · C:'+p.dist.C+' · D:'+p.dist.D+'</td></tr>';
   }).join('');
   document.getElementById('lvPerQ').innerHTML = '<table class="lv-perq">'+rows+'</table>';
-  document.getElementById('lvWorst').textContent = d.worst ? ('⚠️ Câu sai nhiều nhất: Câu '+d.worst.q+' — chỉ '+Math.round(d.worst.rate*100)+'% đúng ('+d.worst.correct+'/'+d.worst.total+'). Chữa câu này trước.') : '';
+  document.getElementById('lvWorst').textContent = (d.worst && d.worst.rate < 1) ? ('⚠️ Câu sai nhiều nhất: Câu '+d.worst.q+' — chỉ '+Math.round(d.worst.rate*100)+'% đúng ('+d.worst.correct+'/'+d.worst.total+'). Chữa câu này trước.') : (d.worst ? '🎉 Cả lớp đúng hết các câu đã làm — không có câu nào sai nhiều.' : '');
   var medals=['🥇','🥈','🥉','4.','5.'];
   document.getElementById('lvTop').innerHTML = (d.top && d.top.length)
     ? d.top.map(function(t,i){ return medals[i]+' <b>'+t.name+'</b> — '+t.score+'/10'; }).join('<br>')
