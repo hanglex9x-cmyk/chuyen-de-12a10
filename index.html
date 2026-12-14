@@ -575,6 +575,8 @@ function lvCheckEpoch(epoch){
     localStorage.setItem('lv_session', lvSession);
     localStorage.removeItem('lv_survey_done');
     lvSurveyUnlock();
+    /* Cô vừa xóa dữ liệu: điện thoại đang mở cũng làm lại Quiz từ đầu */
+    try{ answers={}; qCur=0; if(typeof renderQ==='function') renderQ(); }catch(e){}
     lvSend({action:'visit'});
   }
   localStorage.setItem('lv_epoch', String(epoch));
@@ -660,6 +662,12 @@ setInterval(function(){
   var v=document.getElementById('view-live');
   if(v && v.classList.contains('active')) lvLoadStats();
 }, 5000);
+/* Mọi máy (kể cả điện thoại học sinh) kiểm tra 20 giây/lần xem cô đã xóa dữ liệu chưa */
+setInterval(function(){
+  var v=document.getElementById('view-live');
+  if(v && v.classList.contains('active')) return;
+  lvStats().then(function(d){ if(d && d.ok) lvCheckEpoch(d.epoch); }).catch(function(){});
+}, 20000);
 /* Reset bằng PIN (hộp nhập trong trang, không dùng prompt gốc) */
 window.lvOpenReset = function(){
   document.getElementById('lvPin').value='';
